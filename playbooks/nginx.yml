@@ -1,0 +1,66 @@
+---
+- name: Configurar servidor web nos targets
+  hosts: targets
+  become: true
+
+  tasks:
+    - name: Instalar o nginx
+      ansible.builtin.dnf:
+        name: nginx
+        state: present
+
+    - name: Criar a pasta do site
+      ansible.builtin.file:
+        path: /usr/share/nginx/lab
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Publicar a página
+      ansible.builtin.template:
+        src: index.html.j2
+        dest: /usr/share/nginx/lab/index.html
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Configurar o site
+      ansible.builtin.template:
+        src: lab.conf.j2
+        dest: /etc/nginx/conf.d/lab.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Recarregar o nginx
+
+    - name: Iniciar o nginx e ativar no boot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Liberar HTTP no firewall
+      ansible.posix.firewalld:
+        service: http
+        state: enabled
+        permanent: true
+        immediate: true
+
+    - name: Rodar já os handlers pendentes
+      ansible.builtin.meta: flush_handlers
+
+    - name: Confirmar, a partir do controller, que o site responde
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}/"
+        return_content: true
+      register: site
+      failed_when: site.status != 200 or inventory_hostname not in site.content
+      delegate_to: localhost
+      become: false
+
+  handlers:
+    - name: Recarregar o nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

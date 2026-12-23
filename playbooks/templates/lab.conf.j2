@@ -1,0 +1,5 @@
+server {
+    listen 80;
+    server_name {{ ansible_host }} {{ inventory_hostname }};
+    root /usr/share/nginx/lab;
+}

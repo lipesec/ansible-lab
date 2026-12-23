@@ -1,0 +1,8 @@
+# Segredos e arquivos locais: nunca vão para o repositório
+*.pem
+*.key
+id_*
+.vault_pass*
+*.retry
+.vagrant/
+collections/
