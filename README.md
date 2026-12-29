@@ -4,7 +4,7 @@ Lab de Ansible com três VMs CentOS no VirtualBox: um controller e dois targets.
 
 Baseado no curso de Ansible para iniciantes da KodeKloud. O [lab original](https://github.com/kodekloudhub/learn-ansible-basics-beginners-course/tree/main/vagrant) cria as VMs com Vagrant e usa senha no inventory. Aqui as VMs foram clonadas de um template e o acesso é por chave SSH.
 
-**Estado:** em construção. Rede e acesso por chave SSH prontos nas três VMs (CentOS Stream 10). O playbook passou no `ansible-lint`, mas ainda não foi executado nelas.
+**Estado:** funcionando. Em 29/12/2026 o playbook configurou os dois targets (CentOS Stream 10), e a segunda execução deu `changed=0`.
 
 ## Máquinas
 
@@ -105,11 +105,13 @@ Rode o playbook uma segunda vez. O esperado é `changed=0`: isso é idempotênci
 | Controller e target2 com o mesmo `machine-id` | VMs clonadas do mesmo template | Gerar um novo `machine-id` nos targets |
 | `REMOTE HOST IDENTIFICATION HAS CHANGED` ao entrar no target1 pelo Windows | As chaves de host foram recriadas e o Windows guardava a antiga | Conferir o fingerprint na VM e rodar `ssh-keygen -R <ip>` no Windows, não na VM |
 | A segunda placa não aparece no `ip -br addr` | Adaptador 2 ainda não ativado em host-only | Ativar com a VM desligada e escolher host-only |
+| `ansible-galaxy` falha com `HTTP Code: 503` | O Ansible Galaxy estava indisponível | Instalar do GitHub: `ansible-galaxy collection install git+https://github.com/ansible-collections/ansible.posix.git,2.2.2` |
+| `passwd: user 'ansible' does not exist` | Comando rodado no controller, e o usuário só existe nos targets | Rodar no target: `ssh -t <usuario>@<ip> sudo passwd ansible` |
 
 ## Próximos passos
 
 - [x] Rede host-only, IP fixo e acesso por chave SSH
-- [ ] Rodar o playbook nas VMs
+- [x] Rodar o playbook nas VMs
 - [ ] Transformar o playbook numa role
 - [ ] Guardar um segredo com Ansible Vault
 - [ ] README em inglês
